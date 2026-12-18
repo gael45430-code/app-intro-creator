@@ -1,0 +1,44 @@
+
+name: Crear APK de APP INTRO CREATOR 3.0
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'APP_INTRO_CREATOR_3.0_Proyecto_para_GitHub.zip'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Preparar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Descomprimir proyecto
+        run: |
+          unzip APP_INTRO_CREATOR_3.0_Proyecto_para_GitHub.zip
+          ls -la
+
+      - name: Compilar APK
+        run: |
+          cd APP_INTRO_CREATOR_3.0
+          gradle --no-daemon assembleDebug
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: APP-INTRO-CREATOR-3.0
+          path: APP_INTRO_CREATOR_3.0/app/build/outputs/apk/debug/app-debug.apk
