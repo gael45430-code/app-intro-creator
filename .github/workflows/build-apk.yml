@@ -32,6 +32,26 @@ jobs:
           unzip APP_INTRO_CREATOR_3.0_Proyecto_para_GitHub.zip
           ls -la
 
+      - name: Corregir versiones Java y Kotlin
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("APP_INTRO_CREATOR_3.0/app/build.gradle.kts")
+          s = p.read_text()
+          s = s.replace(
+              '    defaultConfig {',
+              '''    compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+              defaultConfig {'''
+          )
+          p.write_text(s)
+          PY
+
       - name: Compilar APK
         run: |
           cd APP_INTRO_CREATOR_3.0
