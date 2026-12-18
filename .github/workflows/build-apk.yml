@@ -1,11 +1,10 @@
-
 name: Crear APK de APP INTRO CREATOR 3.0
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'APP_INTRO_CREATOR_3.0_Proyecto_para_GitHub.zip'
+      - 'APP_INTRO_CREATOR_3.0_Proyecto_NUEVO.zip'
       - '.github/workflows/build-apk.yml'
 
 jobs:
@@ -29,28 +28,14 @@ jobs:
 
       - name: Descomprimir proyecto
         run: |
-          unzip APP_INTRO_CREATOR_3.0_Proyecto_para_GitHub.zip
+          unzip APP_INTRO_CREATOR_3.0_Proyecto_NUEVO.zip
           ls -la
 
-      - name: Corregir versiones Java y Kotlin
+      - name: Corregir colores Kotlin
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("APP_INTRO_CREATOR_3.0/app/build.gradle.kts")
-          s = p.read_text()
-          s = s.replace(
-              '    defaultConfig {',
-              '''    compileOptions {
-                  sourceCompatibility = JavaVersion.VERSION_17
-                  targetCompatibility = JavaVersion.VERSION_17
-              }
-              kotlinOptions {
-                  jvmTarget = "17"
-              }
-              defaultConfig {'''
-          )
-          p.write_text(s)
-          PY
+          find APP_INTRO_CREATOR_3.0/app/src -name "*.kt" -exec sed -i \
+            -e 's/Color\.White/android.graphics.Color.WHITE/g' \
+            -e 's/Color\.Gray/android.graphics.Color.GRAY/g' {} +
 
       - name: Compilar APK
         run: |
