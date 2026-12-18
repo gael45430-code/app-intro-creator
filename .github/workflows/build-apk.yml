@@ -31,21 +31,7 @@ jobs:
         run: |
           unzip APP_INTRO_CREATOR_3.0_Proyecto_NUEVO.zip
 
-      - name: Corregir compatibilidad JVM
-        run: |
-          cat >> APP_INTRO_CREATOR_3.0/app/build.gradle <<'EOF'
-          android {
-              compileOptions {
-                  sourceCompatibility JavaVersion.VERSION_17
-                  targetCompatibility JavaVersion.VERSION_17
-              }
-          }
-          tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-              kotlinOptions {
-                  jvmTarget = "17"
-              }
-          }
-          EOF
+      
 
       - name: Corregir colores Kotlin
         run: |
