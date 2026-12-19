@@ -27,16 +27,18 @@ jobs:
           gradle-version: '8.9'
 
       - name: Descomprimir proyecto
-        run: |
-          unzip APP_INTRO_CREATOR_3.0_Proyecto_NUEVO.zip
+        run: unzip APP_INTRO_CREATOR_3.0_Proyecto_NUEVO.zip
 
       - name: Corregir compatibilidad JVM
         run: |
           cat > /tmp/fix-jvm.gradle <<'EOF'
-          allprojects {
-              tasks.withType(JavaCompile).configureEach {
-                  sourceCompatibility = "17"
-                  targetCompatibility = "17"
+          gradle.projectsEvaluated {
+              allprojects {
+                  tasks.configureEach { task ->
+                      if (task.hasProperty('kotlinOptions')) {
+                          task.kotlinOptions.jvmTarget = '1.8'
+                      }
+                  }
               }
           }
           EOF
