@@ -65,7 +65,7 @@ jobs:
           p.write_text(s)
 
           print("Correccion aplicada correctamente.")
-          PY
+          
 
       - name: Corregir compatibilidad JVM
         run: |
