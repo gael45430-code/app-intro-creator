@@ -30,43 +30,6 @@ jobs:
       - name: Descomprimir proyecto
         run: unzip APP_INTRO_CREATOR_3.0_Proyecto_NUEVO.zip
 
-      - name: Corregir reproduccion repetida
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-
-          p = Path("APP_INTRO_CREATOR_3.0/app/src/main/java/com/introcreator/app/IntroAccessibilityService.kt")
-          s = p.read_text()
-
-          old_events = """    if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
-        event.eventType != AccessibilityEvent.TYPE_WINDOWS_CHANGED) return"""
-
-          new_events = """    if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return"""
-
-          old_package = """    if (pkg == packageName || pkg == lastPackage) return
-    lastPackage = pkg
-    val prefs = getSharedPreferences("intro_settings", MODE_PRIVATE)
-    val raw = prefs.getString("video_$pkg", null) ?: return"""
-
-          new_package = """    if (pkg == packageName) return
-    val prefs = getSharedPreferences("intro_settings", MODE_PRIVATE)
-    val raw = prefs.getString("video_$pkg", null) ?: return
-    if (pkg == lastPackage) return
-    lastPackage = pkg"""
-
-          if old_events not in s:
-              raise SystemExit("No se encontro el bloque de eventos esperado.")
-
-          if old_package not in s:
-              raise SystemExit("No se encontro el bloque de paquetes esperado.")
-
-          s = s.replace(old_events, new_events, 1)
-          s = s.replace(old_package, new_package, 1)
-          p.write_text(s)
-
-          print("Correccion aplicada correctamente.")
-          PY
-
       - name: Corregir compatibilidad JVM
         run: |
           cat > /tmp/fix-jvm.gradle <<'EOF'
